@@ -86,5 +86,5 @@ In this **Sparse Matrix** implementation, we only store the *essential* informat
 
 ---
 <div align="center">
-  <sub>Built with ❤️ and C. Keep coding!</sub>
+  <sub>Built with C.</sub>
 </div>
