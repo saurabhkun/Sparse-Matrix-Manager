@@ -1,85 +1,93 @@
 <div align="center">
 
-# ✨  Sparse Matrix Manager  ✨
+# Sparse Matrix Manager
 
-**A beautiful, interactive CLI tool to understand how sparse matrices save memory! 🧠**
+**A CLI tool to understand how sparse matrices save memory.**
 <br>
-Built with C for Data Structures Mini Projects
+Built with C &nbsp;·&nbsp; Data Structures Mini Project
 
 [![C](https://img.shields.io/badge/Language-C-blue.svg)](https://en.wikipedia.org/wiki/C_(programming_language))
 [![CLI](https://img.shields.io/badge/Interface-CLI-green.svg)](#)
 [![Memory Optimization](https://img.shields.io/badge/Focus-Memory_Optimization-orange.svg)](#)
 
----
 </div>
 
-## 🚀 What is this?
-**Sparse Matrix Manager** is a visual and interactive command-line application that demonstrates the power of **Sparse Matrices**. If you've ever wondered how compressing zeros in a 2D array actually saves RAM, this tool makes the math crystal clear! 
+---
 
-With a streamlined CLI interface, it walks you through matrix creation, conversion, addition, and even performs real-time memory usage comparisons to tell you if the sparse format is *actually* worth it.
+## What is this?
 
-## 🎨 Features
-- 🧮 **Interactive Matrix Input**: Type your matrix row by row.
-- 🔄 **Sparse Conversion**: Instantly view the `(Row, Col, Value)` triple format representation.
-- ➕ **Matrix Addition**: Add two sparse matrices together, right in the compressed format!
-- ⚖️ **Memory Comparison Tool**: Generates a quick memory usage breakdown comparing standard 2D arrays against the Sparse Matrix format, giving a clear verdict on whether compression was beneficial.
+Sparse Matrix Manager is a command-line application that demonstrates how sparse matrices work. Most real-world matrices are filled with zeros - this tool stores only the non-zero values as `(row, col, value)` triplets, and shows you exactly how much memory that saves compared to a regular 2D array.
+
+## Features
+
+- **Matrix Input** - Enter Matrix A and Matrix B row by row, up to 10×10
+- **Sparse Conversion** - Automatically extracts and stores only the non-zero elements
+- **Display Original** - View Matrix A as a full grid
+- **Sparse View** - See the triplet table of stored non-zero elements
+- **Matrix Addition** - Add A and B directly in sparse form (same dimensions required)
+- **Memory Comparison** - Breaks down bytes used by dense vs sparse storage and tells you which one wins
 
 ---
 
-## 🛠️ How to Compile & Run
+## How to Compile & Run
 
-### Prerequisites
-- GCC (or any standard C compiler)
+**Prerequisites:** GCC or any standard C compiler
 
-### Compilation
-Open your terminal in the project directory and run:
-
+**Compile:**
 ```bash
-gcc sparse_matrix_manager.c -o sparse_matrix_manager
+gcc sparse_matrix.c -o sparse_matrix
 ```
 
-### Execution
-Run the compiled executable:
+**Run:**
+```bash
+# Linux / macOS
+./sparse_matrix
 
-> **On Windows:**
-> ```bash
-> .\sparse_matrix_manager.exe
-> ```
-
-> **On Linux/Unix/MacOS:**
-> ```bash
-> ./sparse_matrix_manager
-> ```
+# Windows
+.\sparse_matrix.exe
+```
 
 ---
 
-## 📸 Sneak Peek
-When you launch the app, you'll be greeted by an interactive menu:
+## Menu
 
-```text
-  --- MENU ---
-  [1]  Enter Matrix 1
-  [2]  Enter Matrix 2
-  [3]  View Original Matrix
-  [4]  View Sparse Representation
-  [5]  Add Two Matrices
-  [6]  Compare Memory Usage
-  [0]  Exit
 ```
-
-The "**Compare Memory Usage**" feature tells you exactly how many bytes you saved cleanly:
-> *"✅ VERDICT: Sparse format is RECOMMENDED! Saves 76 bytes — that's 47% less memory!"*
+-------------------------------------------------------
+  MENU
+-------------------------------------------------------
+  1. Input Matrix A
+  2. Input Matrix B
+  3. Display Matrix A (original)
+  4. Display Sparse Representation of A
+  5. Add Matrix A + B
+  6. Memory Comparison for Matrix A
+  7. Exit
+-------------------------------------------------------
+```
 
 ---
 
-## 🧠 How Does It Work?
-In a regular `M × N` matrix, memory is allocated for EVERY single grid cell, even if it contains a useless `0`. 
-In this **Sparse Matrix** implementation, we only store the *essential* information by keeping track of the `Row`, `Column`, and non-zero `Value`. 
+## How it works
 
-*💡 Rule of thumb: Sparse wins when zeros > 2/3 of the total elements!*
+A normal `M × N` matrix allocates memory for every cell, including zeros. This implementation stores only the non-zero elements as triplets:
 
-<br>
+```
+0  0  3        Row  Col  Value
+0  4  0   →     0    2      3
+0  0  5          1    1      4
+                 2    2      5
+```
+
+The memory comparison feature calculates:
+- **Dense storage:** `rows × cols × sizeof(int)`
+- **Sparse storage:** `(non-zero count × sizeof(Element)) + overhead`
+
+It then tells you whether sparse was worth it for your matrix.
+
+> Rule of thumb: sparse wins when more than two-thirds of the elements are zero.
+
+---
 
 <div align="center">
-  <sub>Built with ❤️ in C.</sub>
+  <sub>Built in C.</sub>
 </div>
