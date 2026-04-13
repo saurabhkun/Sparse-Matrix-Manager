@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define MAX_ROWS 10
 #define MAX_COLS 10
@@ -18,20 +19,24 @@ typedef struct {
     Element data[MAX_NZ];
 } SparseMatrix;
 
-void         inputMatrix      (int mat[][MAX_COLS], int *r, int *c);
-SparseMatrix convertToSparse  (int mat[][MAX_COLS], int r, int c);
-void         displayOriginal  (int mat[][MAX_COLS], int r, int c);
-void         displaySparse    (SparseMatrix *sp);
-SparseMatrix addSparse        (SparseMatrix *A, SparseMatrix *B);
-void         memoryComparison (int r, int c, SparseMatrix *sp);
-void         printLine        (char ch, int n);
+void         inputMatrix          (int mat[][MAX_COLS], int *r, int *c);
+SparseMatrix convertToSparse      (int mat[][MAX_COLS], int r, int c);
+void         displayOriginal      (int mat[][MAX_COLS], int r, int c);
+void         displaySparse        (SparseMatrix *sp);
+SparseMatrix addSparse            (SparseMatrix *A, SparseMatrix *B);
+void         memoryComparisonBoth (int rA, int cA, int rB, int cB,
+                                   SparseMatrix *spA, SparseMatrix *spB);
+void         printLine            (char ch, int n);
 
 int main() {
     int choice;
-    int matA[MAX_ROWS][MAX_COLS] = {0};
-    int matB[MAX_ROWS][MAX_COLS] = {0};
+    int matA[MAX_ROWS][MAX_COLS];
+    int matB[MAX_ROWS][MAX_COLS];
     int rA = 0, cA = 0, rB = 0, cB = 0;
     int matrixAEntered = 0, matrixBEntered = 0;
+
+    memset(matA, 0, sizeof(matA));
+    memset(matB, 0, sizeof(matB));
 
     SparseMatrix spA = {0}, spB = {0}, spSum = {0};
 
@@ -46,10 +51,10 @@ int main() {
         printLine('-', 55);
         printf("  1. Input Matrix A\n");
         printf("  2. Input Matrix B\n");
-        printf("  3. Display Matrix A (original)\n");
-        printf("  4. Display Sparse Representation of A\n");
+        printf("  3. Display Matrix A and B\n");
+        printf("  4. Display Sparse Representation of A and B\n");
         printf("  5. Add Matrix A + B\n");
-        printf("  6. Memory Comparison for Matrix A\n");
+        printf("  6. Memory Comparison for Matrix A and B\n");
         printf("  7. Exit\n");
         printLine('-', 55);
         printf("  Enter choice: ");
@@ -59,6 +64,7 @@ int main() {
 
         case 1:
             printf("\n  [Matrix A]\n");
+            memset(matA, 0, sizeof(matA));
             inputMatrix(matA, &rA, &cA);
             spA = convertToSparse(matA, rA, cA);
             matrixAEntered = 1;
@@ -67,6 +73,7 @@ int main() {
 
         case 2:
             printf("\n  [Matrix B]\n");
+            memset(matB, 0, sizeof(matB));
             inputMatrix(matB, &rB, &cB);
             spB = convertToSparse(matB, rB, cB);
             matrixBEntered = 1;
@@ -74,22 +81,33 @@ int main() {
             break;
 
         case 3:
-            if (!matrixAEntered) {
-                printf("\n  Please enter Matrix A first (option 1).\n");
+            if (!matrixAEntered || !matrixBEntered) {
+                printf("\n  Please enter both Matrix A and B first.\n");
                 break;
             }
-            printf("\n  Original Matrix A (%d x %d):\n\n", rA, cA);
+            printf("\n");
+            printLine('=', 55);
+            printf("  ORIGINAL MATRIX A AND MATRIX B\n");
+            printLine('=', 55);
+            printf("\n  ===== MATRIX A  (%d x %d) =====\n\n", rA, cA);
             displayOriginal(matA, rA, cA);
+            printf("\n  ===== MATRIX B  (%d x %d) =====\n\n", rB, cB);
+            displayOriginal(matB, rB, cB);
             break;
 
         case 4:
-            if (!matrixAEntered) {
-                printf("\n  Please enter Matrix A first (option 1).\n");
+            if (!matrixAEntered || !matrixBEntered) {
+                printf("\n  Please enter both Matrix A and B first.\n");
                 break;
             }
-            printf("\n  Sparse Representation of Matrix A:\n");
-            printf("  (Only non-zero elements are stored)\n\n");
+            printf("\n");
+            printLine('=', 55);
+            printf("  SPARSE REPRESENTATION OF MATRIX A AND MATRIX B\n");
+            printLine('=', 55);
+            printf("\n  ===== MATRIX A =====\n\n");
             displaySparse(&spA);
+            printf("\n  ===== MATRIX B =====\n\n");
+            displaySparse(&spB);
             break;
 
         case 5:
@@ -109,11 +127,11 @@ int main() {
             break;
 
         case 6:
-            if (!matrixAEntered) {
-                printf("\n  Please enter Matrix A first (option 1).\n");
+            if (!matrixAEntered || !matrixBEntered) {
+                printf("\n  Please enter both Matrix A and B first.\n");
                 break;
             }
-            memoryComparison(rA, cA, &spA);
+            memoryComparisonBoth(rA, cA, rB, cB, &spA, &spB);
             break;
 
         case 7:
@@ -127,6 +145,8 @@ int main() {
     }
 }
 
+/* ------------------------------------------------------------------ */
+
 void printLine(char ch, int n) {
     for (int i = 0; i < n; i++) printf("%c", ch);
     printf("\n");
@@ -138,8 +158,10 @@ void inputMatrix(int mat[][MAX_COLS], int *r, int *c) {
     printf("  Enter cols (max %d): ", MAX_COLS);
     scanf("%d", c);
 
-    if (*r > MAX_ROWS) *r = MAX_ROWS;
-    if (*c > MAX_COLS) *c = MAX_COLS;
+    if (*r > MAX_ROWS) { *r = MAX_ROWS; printf("  (clamped to %d)\n", MAX_ROWS); }
+    if (*c > MAX_COLS) { *c = MAX_COLS; printf("  (clamped to %d)\n", MAX_COLS); }
+    if (*r < 1) *r = 1;
+    if (*c < 1) *c = 1;
 
     printf("  Enter elements row by row:\n");
     for (int i = 0; i < *r; i++) {
@@ -158,7 +180,7 @@ SparseMatrix convertToSparse(int mat[][MAX_COLS], int r, int c) {
 
     for (int i = 0; i < r; i++) {
         for (int j = 0; j < c; j++) {
-            if (mat[i][j] != 0) {
+            if (mat[i][j] != 0 && sp.count < MAX_NZ) {
                 sp.data[sp.count].row   = i;
                 sp.data[sp.count].col   = j;
                 sp.data[sp.count].value = mat[i][j];
@@ -213,12 +235,16 @@ SparseMatrix addSparse(SparseMatrix *A, SparseMatrix *B) {
         int posB = B->data[j].row * B->cols + B->data[j].col;
 
         if (posA < posB) {
-            result.data[result.count++] = A->data[i++];
+            if (result.count < MAX_NZ)
+                result.data[result.count++] = A->data[i];
+            i++;
         } else if (posA > posB) {
-            result.data[result.count++] = B->data[j++];
+            if (result.count < MAX_NZ)
+                result.data[result.count++] = B->data[j];
+            j++;
         } else {
             int sum = A->data[i].value + B->data[j].value;
-            if (sum != 0) {
+            if (sum != 0 && result.count < MAX_NZ) {
                 result.data[result.count].row   = A->data[i].row;
                 result.data[result.count].col   = A->data[i].col;
                 result.data[result.count].value = sum;
@@ -229,47 +255,70 @@ SparseMatrix addSparse(SparseMatrix *A, SparseMatrix *B) {
         }
     }
 
-    while (i < A->count)
+    while (i < A->count && result.count < MAX_NZ)
         result.data[result.count++] = A->data[i++];
 
-    while (j < B->count)
+    while (j < B->count && result.count < MAX_NZ)
         result.data[result.count++] = B->data[j++];
 
     return result;
 }
 
-void memoryComparison(int r, int c, SparseMatrix *sp) {
-    int normalMem      = r * c * (int)sizeof(int);
-    int sparseOverhead = 3 * (int)sizeof(int);
-    int sparseDataMem  = sp->count * (int)sizeof(Element);
-    int sparseMem      = sparseOverhead + sparseDataMem;
-    int saving         = normalMem - sparseMem;
-    float sparsity     = 100.0f * (1.0f - (float)sp->count / (float)(r * c));
+void memoryComparisonBoth(int rA, int cA, int rB, int cB,
+                           SparseMatrix *spA, SparseMatrix *spB) {
+    int normalMemA     = rA * cA * (int)sizeof(int);
+    int sparseOverhead = 3  * (int)sizeof(int);
+    int sparseDataMemA = spA->count * (int)sizeof(Element);
+    int sparseMemA     = sparseOverhead + sparseDataMemA;
+    int savingA        = normalMemA - sparseMemA;
+    float sparsityA    = 100.0f * (1.0f - (float)spA->count / (float)(rA * cA));
+
+    int normalMemB     = rB * cB * (int)sizeof(int);
+    int sparseDataMemB = spB->count * (int)sizeof(Element);
+    int sparseMemB     = sparseOverhead + sparseDataMemB;
+    int savingB        = normalMemB - sparseMemB;
+    float sparsityB    = 100.0f * (1.0f - (float)spB->count / (float)(rB * cB));
 
     printf("\n");
-    printLine('-', 55);
-    printf("  MEMORY COMPARISON\n");
-    printLine('-', 55);
-    printf("  Matrix size       : %d x %d = %d elements\n", r, c, r * c);
-    printf("  Non-zero elements : %d\n", sp->count);
-    printf("  Sparsity          : %.1f%% zeros\n\n", sparsity);
+    printLine('=', 55);
+    printf("  MEMORY COMPARISON FOR MATRIX A AND MATRIX B\n");
+    printLine('=', 55);
 
+    printf("\n  ===== MATRIX A =====\n");
+    printLine('-', 55);
+    printf("  Matrix size       : %d x %d = %d elements\n", rA, cA, rA * cA);
+    printf("  Non-zero elements : %d\n", spA->count);
+    printf("  Sparsity          : %.1f%% zeros\n\n", sparsityA);
     printf("  Normal (dense) storage:\n");
-    printf("    %d x %d x %d bytes = %d bytes\n", r, c, (int)sizeof(int), normalMem);
-
+    printf("    %d x %d x %d bytes = %d bytes\n",
+           rA, cA, (int)sizeof(int), normalMemA);
     printf("\n  Sparse (triplet) storage:\n");
     printf("    Overhead (rows/cols/count)     = %d bytes\n", sparseOverhead);
     printf("    Data (%d triplets x %d bytes)  = %d bytes\n",
-           sp->count, (int)sizeof(Element), sparseDataMem);
-    printf("    Total                          = %d bytes\n", sparseMem);
-
+           spA->count, (int)sizeof(Element), sparseDataMemA);
+    printf("    Total                          = %d bytes\n", sparseMemA);
     printf("\n");
+    if      (savingA > 0) printf("  Sparse storage saves %d bytes.\n", savingA);
+    else if (savingA < 0) printf("  Sparse uses %d more bytes (matrix too dense).\n", -savingA);
+    else                  printf("  Both use the same amount of memory.\n");
+
+    printf("\n  ===== MATRIX B =====\n");
     printLine('-', 55);
-    if (saving > 0)
-        printf("  Sparse storage saves %d bytes.\n", saving);
-    else if (saving < 0)
-        printf("  Sparse uses %d more bytes (matrix is too dense).\n", -saving);
-    else
-        printf("  Both use the same amount of memory.\n");
-    printLine('-', 55);
+    printf("  Matrix size       : %d x %d = %d elements\n", rB, cB, rB * cB);
+    printf("  Non-zero elements : %d\n", spB->count);
+    printf("  Sparsity          : %.1f%% zeros\n\n", sparsityB);
+    printf("  Normal (dense) storage:\n");
+    printf("    %d x %d x %d bytes = %d bytes\n",
+           rB, cB, (int)sizeof(int), normalMemB);
+    printf("\n  Sparse (triplet) storage:\n");
+    printf("    Overhead (rows/cols/count)     = %d bytes\n", sparseOverhead);
+    printf("    Data (%d triplets x %d bytes)  = %d bytes\n",
+           spB->count, (int)sizeof(Element), sparseDataMemB);
+    printf("    Total                          = %d bytes\n", sparseMemB);
+    printf("\n");
+    if      (savingB > 0) printf("  Sparse storage saves %d bytes.\n", savingB);
+    else if (savingB < 0) printf("  Sparse uses %d more bytes (matrix too dense).\n", -savingB);
+    else                  printf("  Both use the same amount of memory.\n");
+
+    printLine('=', 55);
 }
