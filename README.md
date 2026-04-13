@@ -2,7 +2,7 @@
 
 # Sparse Matrix Manager
 
-**A CLI tool to understand how sparse matrices save memory.**
+**A CLI tool to understand how sparse matrices save memory**
 <br>
 Built with C &nbsp;·&nbsp; Data Structures Mini Project
 
